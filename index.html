@@ -1,0 +1,1274 @@
+<!doctype html>
+<html lang="zh-TW">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>三角洲行動作戰中心</title>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
+      min-height: 100%;
+      color: #ffffff;
+    }
+
+    .app-container {
+      width: 100%;
+      min-height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .top-nav {
+      background: rgba(15, 20, 40, 0.95);
+      padding: 20px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nav-header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .app-title {
+      font-size: 28px;
+      font-weight: 800;
+      margin: 0;
+      background: linear-gradient(135deg, #00d4ff 0%, #0099ff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 4px;
+      scrollbar-width: thin;
+      scrollbar-color: #00d4ff #1a1f3a;
+    }
+
+    .nav-tabs::-webkit-scrollbar {
+      height: 6px;
+    }
+
+    .nav-tabs::-webkit-scrollbar-thumb {
+      background: #00d4ff;
+      border-radius: 3px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      min-width: 140px;
+      padding: 12px 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 2px solid rgba(0, 212, 255, 0.3);
+      border-radius: 12px;
+      color: #a0aec0;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      background: rgba(0, 212, 255, 0.1);
+      border-color: #00d4ff;
+      color: #00d4ff;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #00d4ff 0%, #0099ff 100%);
+      border-color: #00d4ff;
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(0, 212, 255, 0.4);
+    }
+
+    .content-area {
+      flex: 1;
+      padding: 24px;
+      max-width: 1400px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(0, 212, 255, 0.2);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 20px;
+      backdrop-filter: blur(10px);
+    }
+
+    .card-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: #00d4ff;
+      margin: 0 0 20px 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #00d4ff 0%, #0099ff 100%);
+      color: #ffffff;
+      border: none;
+      padding: 14px 28px;
+      font-size: 16px;
+      font-weight: 700;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 16px rgba(0, 212, 255, 0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 24px rgba(0, 212, 255, 0.5);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      border: 1px solid rgba(0, 212, 255, 0.3);
+      padding: 10px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(0, 212, 255, 0.2);
+      border-color: #00d4ff;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.2);
+      color: #ef4444;
+      border: 1px solid #ef4444;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-danger:hover {
+      background: #ef4444;
+      color: #ffffff;
+    }
+
+    /* 配裝生成器樣式 */
+    .loadout-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .loadout-item {
+      background: rgba(255, 255, 255, 0.03);
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(0, 212, 255, 0.2);
+    }
+
+    .loadout-label {
+      font-size: 12px;
+      color: #64748b;
+      font-weight: 600;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+
+    .loadout-value {
+      font-size: 16px;
+      color: #00d4ff;
+      font-weight: 700;
+    }
+
+    /* 武器數據樣式 */
+    .weapon-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .weapon-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(0, 212, 255, 0.2);
+      border-radius: 12px;
+      padding: 20px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .weapon-card:hover {
+      background: rgba(0, 212, 255, 0.1);
+      border-color: #00d4ff;
+      transform: translateY(-4px);
+    }
+
+    .weapon-name {
+      font-size: 18px;
+      font-weight: 700;
+      color: #00d4ff;
+      margin-bottom: 8px;
+    }
+
+    .weapon-type {
+      font-size: 13px;
+      color: #64748b;
+      margin-bottom: 12px;
+    }
+
+    .weapon-stats {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .stat-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: #94a3b8;
+      width: 60px;
+    }
+
+    .stat-progress {
+      flex: 1;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .stat-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #00d4ff 0%, #0099ff 100%);
+      border-radius: 3px;
+    }
+
+    /* 任務追蹤器樣式 */
+    .mission-form {
+      margin-bottom: 24px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 8px;
+    }
+
+    .form-input, .form-textarea {
+      width: 100%;
+      padding: 12px 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(0, 212, 255, 0.3);
+      border-radius: 8px;
+      color: #ffffff;
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    .form-input:focus, .form-textarea:focus {
+      outline: none;
+      border-color: #00d4ff;
+      background: rgba(0, 212, 255, 0.1);
+    }
+
+    .form-textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    .mission-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .mission-item {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(0, 212, 255, 0.2);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      align-items: start;
+      gap: 16px;
+      transition: all 0.3s ease;
+    }
+
+    .mission-item:hover {
+      background: rgba(0, 212, 255, 0.05);
+    }
+
+    .mission-item.completed {
+      opacity: 0.6;
+    }
+
+    .mission-checkbox {
+      width: 24px;
+      height: 24px;
+      cursor: pointer;
+      accent-color: #00d4ff;
+    }
+
+    .mission-content {
+      flex: 1;
+    }
+
+    .mission-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+
+    .mission-desc {
+      font-size: 14px;
+      color: #94a3b8;
+    }
+
+    .mission-date {
+      font-size: 12px;
+      color: #64748b;
+      margin-top: 4px;
+    }
+
+    /* 小隊管理樣式 */
+    .squad-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 16px;
+    }
+
+    .squad-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(0, 212, 255, 0.2);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .squad-avatar {
+      width: 80px;
+      height: 80px;
+      background: linear-gradient(135deg, #00d4ff 0%, #0099ff 100%);
+      border-radius: 50%;
+      margin: 0 auto 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .squad-name {
+      font-size: 18px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+
+    .squad-role {
+      font-size: 14px;
+      color: #00d4ff;
+      margin-bottom: 12px;
+    }
+
+    .squad-stats {
+      font-size: 13px;
+      color: #94a3b8;
+      margin-bottom: 16px;
+    }
+
+    /* 統計儀表板樣式 */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(0, 212, 255, 0.2);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .stat-icon {
+      font-size: 36px;
+      margin-bottom: 12px;
+    }
+
+    .stat-value {
+      font-size: 32px;
+      font-weight: 800;
+      color: #00d4ff;
+      margin-bottom: 4px;
+    }
+
+    .stat-label {
+      font-size: 14px;
+      color: #94a3b8;
+    }
+
+    /* 地圖規劃樣式 */
+    .map-container {
+      background: 
+        repeating-linear-gradient(0deg, rgba(0, 212, 255, 0.03) 0px, transparent 1px, transparent 40px, rgba(0, 212, 255, 0.03) 41px),
+        repeating-linear-gradient(90deg, rgba(0, 212, 255, 0.03) 0px, transparent 1px, transparent 40px, rgba(0, 212, 255, 0.03) 41px),
+        radial-gradient(circle at center, rgba(10, 14, 39, 0.9) 0%, rgba(26, 31, 58, 0.95) 100%);
+      border: 2px solid rgba(0, 212, 255, 0.3);
+      border-radius: 12px;
+      height: 500px;
+      position: relative;
+      overflow: hidden;
+      cursor: crosshair;
+      box-shadow: inset 0 0 50px rgba(0, 212, 255, 0.1);
+    }
+
+    .map-marker {
+      position: absolute;
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, #00d4ff 0%, #0099ff 100%);
+      border: 3px solid #ffffff;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 800;
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(0, 212, 255, 0.8), 0 0 20px rgba(0, 212, 255, 0.4);
+      transition: all 0.3s ease;
+      animation: markerPulse 2s ease-in-out infinite;
+    }
+
+    @keyframes markerPulse {
+      0%, 100% { box-shadow: 0 4px 16px rgba(0, 212, 255, 0.8), 0 0 20px rgba(0, 212, 255, 0.4); }
+      50% { box-shadow: 0 4px 20px rgba(0, 212, 255, 1), 0 0 30px rgba(0, 212, 255, 0.6); }
+    }
+
+    .map-marker:hover {
+      transform: translate(-50%, -50%) scale(1.3);
+      animation: none;
+      box-shadow: 0 6px 24px rgba(0, 212, 255, 1), 0 0 40px rgba(0, 212, 255, 0.8);
+    }
+
+    .map-marker::before {
+      content: '📍';
+      position: absolute;
+      font-size: 18px;
+      top: -32px;
+      animation: bounce 1s ease-in-out infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    .map-controls {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .map-info {
+      background: rgba(0, 212, 255, 0.1);
+      border: 1px solid rgba(0, 212, 255, 0.3);
+      border-radius: 8px;
+      padding: 8px 16px;
+      color: #00d4ff;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .map-legend {
+      display: flex;
+      gap: 20px;
+      margin-top: 16px;
+      padding: 16px;
+      background: rgba(0, 212, 255, 0.05);
+      border-radius: 8px;
+      border: 1px solid rgba(0, 212, 255, 0.2);
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: #94a3b8;
+    }
+
+    .legend-icon {
+      font-size: 18px;
+    }
+
+    .loading-indicator {
+      text-align: center;
+      padding: 20px;
+      color: #64748b;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: #64748b;
+    }
+
+    .empty-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+      opacity: 0.5;
+    }
+
+    @media (max-width: 768px) {
+      .content-area {
+        padding: 16px;
+      }
+
+      .app-title {
+        font-size: 22px;
+      }
+
+      .nav-tabs {
+        flex-wrap: nowrap;
+      }
+
+      .tab-btn {
+        min-width: 120px;
+        font-size: 13px;
+        padding: 10px 12px;
+      }
+
+      .loadout-grid, .weapon-grid, .squad-grid, .stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .map-container {
+        height: 400px;
+      }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="app-container">
+   <nav class="top-nav">
+    <div class="nav-header">
+     <h1 class="app-title" id="app-title">三角洲行動作戰中心</h1>
+    </div>
+    <div class="nav-tabs"><button class="tab-btn active" data-tab="loadout">🎲 隨機配裝</button> <button class="tab-btn" data-tab="map">🗺️ 戰術地圖</button> <button class="tab-btn" data-tab="weapons">🔫 武器數據</button> <button class="tab-btn" data-tab="missions">📋 任務追蹤</button> <button class="tab-btn" data-tab="squad">👥 小隊管理</button> <button class="tab-btn" data-tab="stats">📊 數據統計</button>
+    </div>
+   </nav>
+   <main class="content-area"><!-- 隨機配裝生成器 -->
+    <div id="loadout" class="tab-content active">
+     <div class="card">
+      <h2 class="card-title" id="loadout-title">🎲 隨機配裝生成器</h2>
+      <div class="card">
+       <h3 style="color: #00d4ff; font-size: 18px; margin: 0 0 16px 0;">🔫 主武器</h3>
+       <div class="loadout-grid">
+        <div class="loadout-item">
+         <div class="loadout-label">
+          武器
+         </div>
+         <div class="loadout-value" id="primary-weapon">
+          -
+         </div>
+        </div>
+        <div class="loadout-item">
+         <div class="loadout-label">
+          瞄準鏡
+         </div>
+         <div class="loadout-value" id="primary-sight">
+          -
+         </div>
+        </div>
+        <div class="loadout-item">
+         <div class="loadout-label">
+          槍口
+         </div>
+         <div class="loadout-value" id="primary-muzzle">
+          -
+         </div>
+        </div>
+        <div class="loadout-item">
+         <div class="loadout-label">
+          握把
+         </div>
+         <div class="loadout-value" id="primary-grip">
+          -
+         </div>
+        </div>
+       </div>
+      </div>
+      <div class="card">
+       <h3 style="color: #00d4ff; font-size: 18px; margin: 0 0 16px 0;">🔫 副武器</h3>
+       <div class="loadout-grid">
+        <div class="loadout-item">
+         <div class="loadout-label">
+          武器
+         </div>
+         <div class="loadout-value" id="secondary-weapon">
+          -
+         </div>
+        </div>
+        <div class="loadout-item">
+         <div class="loadout-label">
+          配件
+         </div>
+         <div class="loadout-value" id="secondary-attachment">
+          -
+         </div>
+        </div>
+       </div>
+      </div>
+      <div class="card">
+       <h3 style="color: #00d4ff; font-size: 18px; margin: 0 0 16px 0;">🎒 裝備與技能</h3>
+       <div class="loadout-grid">
+        <div class="loadout-item">
+         <div class="loadout-label">
+          戰術裝備
+         </div>
+         <div class="loadout-value" id="tactical">
+          -
+         </div>
+        </div>
+        <div class="loadout-item">
+         <div class="loadout-label">
+          投擲物
+         </div>
+         <div class="loadout-value" id="lethal">
+          -
+         </div>
+        </div>
+        <div class="loadout-item">
+         <div class="loadout-label">
+          背包
+         </div>
+         <div class="loadout-value" id="backpack">
+          -
+         </div>
+        </div>
+        <div class="loadout-item">
+         <div class="loadout-label">
+          戰術技能
+         </div>
+         <div class="loadout-value" id="perk1">
+          -
+         </div>
+        </div>
+        <div class="loadout-item">
+         <div class="loadout-label">
+          生存技能
+         </div>
+         <div class="loadout-value" id="perk2">
+          -
+         </div>
+        </div>
+        <div class="loadout-item">
+         <div class="loadout-label">
+          支援技能
+         </div>
+         <div class="loadout-value" id="perk3">
+          -
+         </div>
+        </div>
+       </div>
+      </div><button class="btn-primary" id="generate-loadout" style="width: 100%;">🎲 生成隨機配裝</button>
+     </div>
+    </div><!-- 戰術地圖���劃 -->
+    <div id="map" class="tab-content">
+     <div class="card">
+      <h2 class="card-title">🗺️ 戰術地圖規劃</h2>
+      <div class="map-controls"><button class="btn-secondary" id="clear-markers">🗑️ 清除所有標記</button>
+       <div class="map-info"><span>📍</span> <span>已標記: <strong id="marker-count">0</strong> 個位置</span>
+       </div>
+      </div>
+      <div class="map-container" id="tactical-map">
+       <div style="position: absolute; top: 16px; left: 16px; background: rgba(0, 0, 0, 0.7); padding: 12px 16px; border-radius: 8px; font-size: 13px; color: #00d4ff; border: 1px solid rgba(0, 212, 255, 0.3);">
+        💡 提示：點擊地圖添加戰術標記 | 點擊標記可刪除
+       </div>
+      </div>
+      <div class="map-legend">
+       <div class="legend-item"><span class="legend-icon">📍</span> <span>戰術標記點</span>
+       </div>
+       <div class="legend-item"><span class="legend-icon">🎯</span> <span>用於標記重要位置</span>
+       </div>
+       <div class="legend-item"><span class="legend-icon">🗺️</span> <span>規劃進攻/防守路線</span>
+       </div>
+       <div class="legend-item"><span class="legend-icon">⚠️</span> <span>標記危險區域</span>
+       </div>
+      </div>
+     </div>
+    </div><!-- 武器數據 -->
+    <div id="weapons" class="tab-content">
+     <div class="card">
+      <h2 class="card-title">🔫 武器數據庫</h2>
+      <div class="weapon-grid" id="weapon-grid"></div>
+     </div>
+    </div><!-- 任務追蹤器 -->
+    <div id="missions" class="tab-content">
+     <div class="card">
+      <h2 class="card-title" id="mission-title">📋 任務追蹤器</h2>
+      <form class="mission-form" id="mission-form">
+       <div class="form-group"><label class="form-label" for="mission-name">任務名稱</label> <input type="text" id="mission-name" class="form-input" placeholder="輸入任務名稱" required>
+       </div>
+       <div class="form-group"><label class="form-label" for="mission-desc">任務描述</label> <textarea id="mission-desc" class="form-textarea" placeholder="輸入任務描述"></textarea>
+       </div><button type="submit" class="btn-primary">➕ 添加任務</button>
+      </form>
+      <div id="mission-loading" class="loading-indicator" style="display: none;">
+       載入中...
+      </div>
+      <div id="mission-list" class="mission-list"></div>
+      <div id="mission-empty" class="empty-state" style="display: none;">
+       <div class="empty-icon">
+        📋
+       </div>
+       <div>
+        尚無任務，開��添加您的第一個任務吧！
+       </div>
+      </div>
+     </div>
+    </div><!-- 小隊管理 -->
+    <div id="squad" class="tab-content">
+     <div class="card">
+      <h2 class="card-title" id="squad-title">👥 小隊管理</h2>
+      <form class="mission-form" id="squad-form">
+       <div class="form-group"><label class="form-label" for="squad-name">成員名稱</label> <input type="text" id="squad-name" class="form-input" placeholder="輸入成員名稱" required>
+       </div>
+       <div class="form-group"><label class="form-label" for="squad-role">角色定位</label> <input type="text" id="squad-role" class="form-input" placeholder="例如：突擊手、狙擊手、醫��兵" required>
+       </div>
+       <div class="form-group"><label class="form-label" for="squad-stats">數據統計</label> <input type="text" id="squad-stats" class="form-input" placeholder="例如：KD 2.5 | 勝率 65%">
+       </div><button type="submit" class="btn-primary">➕ 添加成員</button>
+      </form>
+      <div id="squad-loading" class="loading-indicator" style="display: none;">
+       載入中...
+      </div>
+      <div id="squad-grid" class="squad-grid"></div>
+      <div id="squad-empty" class="empty-state" style="display: none;">
+       <div class="empty-icon">
+        👥
+       </div>
+       <div>
+        尚無小隊成員，開始組建您的精英小隊吧！
+       </div>
+      </div>
+     </div>
+    </div><!-- 數據統計 -->
+    <div id="stats" class="tab-content">
+     <div class="card">
+      <h2 class="card-title">📊 數據統計儀表板</h2>
+      <div class="stats-grid">
+       <div class="stat-card">
+        <div class="stat-icon">
+         📋
+        </div>
+        <div class="stat-value" id="stat-missions">
+         0
+        </div>
+        <div class="stat-label">
+         總任務數
+        </div>
+       </div>
+       <div class="stat-card">
+        <div class="stat-icon">
+         ✅
+        </div>
+        <div class="stat-value" id="stat-completed">
+         0
+        </div>
+        <div class="stat-label">
+         已完成
+        </div>
+       </div>
+       <div class="stat-card">
+        <div class="stat-icon">
+         👥
+        </div>
+        <div class="stat-value" id="stat-squad">
+         0
+        </div>
+        <div class="stat-label">
+         小隊成員
+        </div>
+       </div>
+       <div class="stat-card">
+        <div class="stat-icon">
+         🎯
+        </div>
+        <div class="stat-value" id="stat-completion">
+         0%
+        </div>
+        <div class="stat-label">
+         完成率
+        </div>
+       </div>
+      </div>
+      <div class="card">
+       <h3 style="color: #00d4ff; font-size: 18px; margin: 0 0 16px 0;">📈 活動概覽</h3>
+       <div style="color: #94a3b8; line-height: 1.8;">
+        <p>• 您的小隊正在穩步成長</p>
+        <p>• 繼續完成任務以提升數據</p>
+        <p>• 使用配裝生成器探索新戰術</p>
+       </div>
+      </div>
+     </div>
+    </div>
+   </main>
+  </div>
+  <script>
+    const defaultConfig = {
+      app_title: "三角洲行動作戰中心",
+      loadout_title: "🎲 隨機配裝生成器",
+      mission_title: "📋 任務追蹤器",
+      squad_title: "👥 小隊管理"
+    };
+
+    // 配裝數據
+    const loadoutData = {
+      primaryWeapons: ['M4A1', 'AK-47', 'SCAR-L', 'AUG', 'G36C', 'M16A4', 'Vector', 'MP5', 'UMP45', 'P90', 'Groza', 'QBZ-95'],
+      secondaryWeapons: ['P226', 'G17', 'Desert Eagle', 'M1911', '92FS', 'USP', 'Revolver', 'P320'],
+      sights: ['紅點瞄準鏡', '全息瞄準鏡', '4倍瞄準鏡', '8倍瞄準鏡', '機械瞄具', 'ACOG', '反射式瞄準鏡', '熱成像'],
+      muzzles: ['消音器', '槍口制退器', '槍口補償器', '消焰器', '無'],
+      grips: ['垂直握把', '角度握把', '戰術握把', '骷髏握把', '無'],
+      secondaryAttachments: ['延長彈匣', '快速彈匣', '激光瞄準器', '戰術燈', '無'],
+      tactical: ['閃光彈', '煙霧彈', '震撼彈', '誘餌彈', '偵查無人機', 'EMP'],
+      lethal: ['破片手榴彈', 'C4炸藥', '地雷', '黏性炸彈', '燃燒彈', '衝擊手榴彈'],
+      backpacks: ['輕型背包', '標準背包', '重型背包', '戰術背包', '醫療背包'],
+      perk1: ['快速裝填', '穩定瞄準', '快速切槍', '減少後座力', '增加移動速度'],
+      perk2: ['額外護甲', '快速恢復', '減少傷害', '增加耐力', '靜音腳步'],
+      perk3: ['額��彈藥', '快速使用��品', '偵測敵���', '降低噪音', '增強視野']
+    };
+
+    // 武器數據
+    const weaponDatabase = [
+      { name: 'M4A1', type: '突擊步槍', damage: 85, accuracy: 90, range: 75, fireRate: 80 },
+      { name: 'AK-47', type: '突擊步槍', damage: 95, accuracy: 70, range: 80, fireRate: 70 },
+      { name: 'SCAR-L', type: '突擊步槍', damage: 88, accuracy: 85, range: 78, fireRate: 75 },
+      { name: 'Vector', type: '衝鋒槍', damage: 70, accuracy: 75, range: 50, fireRate: 95 },
+      { name: 'MP5', type: '衝鋒槍', damage: 65, accuracy: 80, range: 45, fireRate: 90 },
+      { name: 'AWM', type: '狙擊步槍', damage: 100, accuracy: 95, range: 100, fireRate: 30 },
+      { name: 'M249', type: '輕機槍', damage: 82, accuracy: 65, range: 85, fireRate: 85 },
+      { name: 'Desert Eagle', type: '手槍', damage: 80, accuracy: 70, range: 40, fireRate: 50 }
+    ];
+
+    let allData = [];
+    let mapMarkers = [];
+
+    // 標籤切換
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tabId = btn.dataset.tab;
+        
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        
+        btn.classList.add('active');
+        document.getElementById(tabId).classList.add('active');
+      });
+    });
+
+    // 隨機配裝生成
+    function getRandomItem(array) {
+      return array[Math.floor(Math.random() * array.length)];
+    }
+
+    function generateLoadout() {
+      document.getElementById('primary-weapon').textContent = getRandomItem(loadoutData.primaryWeapons);
+      document.getElementById('primary-sight').textContent = getRandomItem(loadoutData.sights);
+      document.getElementById('primary-muzzle').textContent = getRandomItem(loadoutData.muzzles);
+      document.getElementById('primary-grip').textContent = getRandomItem(loadoutData.grips);
+      document.getElementById('secondary-weapon').textContent = getRandomItem(loadoutData.secondaryWeapons);
+      document.getElementById('secondary-attachment').textContent = getRandomItem(loadoutData.secondaryAttachments);
+      document.getElementById('tactical').textContent = getRandomItem(loadoutData.tactical);
+      document.getElementById('lethal').textContent = getRandomItem(loadoutData.lethal);
+      document.getElementById('backpack').textContent = getRandomItem(loadoutData.backpacks);
+      document.getElementById('perk1').textContent = getRandomItem(loadoutData.perk1);
+      document.getElementById('perk2').textContent = getRandomItem(loadoutData.perk2);
+      document.getElementById('perk3').textContent = getRandomItem(loadoutData.perk3);
+    }
+
+    document.getElementById('generate-loadout').addEventListener('click', generateLoadout);
+
+    // 武器數據渲染
+    function renderWeapons() {
+      const grid = document.getElementById('weapon-grid');
+      grid.innerHTML = weaponDatabase.map(weapon => `
+        <div class="weapon-card">
+          <div class="weapon-name">${weapon.name}</div>
+          <div class="weapon-type">${weapon.type}</div>
+          <div class="weapon-stats">
+            <div class="stat-bar">
+              <span class="stat-label">傷害</span>
+              <div class="stat-progress">
+                <div class="stat-fill" style="width: ${weapon.damage}%"></div>
+              </div>
+            </div>
+            <div class="stat-bar">
+              <span class="stat-label">精準</span>
+              <div class="stat-progress">
+                <div class="stat-fill" style="width: ${weapon.accuracy}%"></div>
+              </div>
+            </div>
+            <div class="stat-bar">
+              <span class="stat-label">射程</span>
+              <div class="stat-progress">
+                <div class="stat-fill" style="width: ${weapon.range}%"></div>
+              </div>
+            </div>
+            <div class="stat-bar">
+              <span class="stat-label">射速</span>
+              <div class="stat-progress">
+                <div class="stat-fill" style="width: ${weapon.fireRate}%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // 戰術地圖
+    let markerCount = 0;
+    const tacticalMap = document.getElementById('tactical-map');
+
+    function updateMarkerCount() {
+      document.getElementById('marker-count').textContent = mapMarkers.length;
+    }
+
+    tacticalMap.addEventListener('click', (e) => {
+      if (e.target.closest('.map-marker')) return;
+      
+      const rect = tacticalMap.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * 100;
+      const y = ((e.clientY - rect.top) / rect.height) * 100;
+      
+      markerCount++;
+      const marker = document.createElement('div');
+      marker.className = 'map-marker';
+      marker.textContent = markerCount;
+      marker.style.left = x + '%';
+      marker.style.top = y + '%';
+      
+      marker.addEventListener('click', (e) => {
+        e.stopPropagation();
+        marker.remove();
+        const index = mapMarkers.indexOf(marker);
+        if (index > -1) {
+          mapMarkers.splice(index, 1);
+        }
+        updateMarkerCount();
+      });
+      
+      tacticalMap.appendChild(marker);
+      mapMarkers.push(marker);
+      updateMarkerCount();
+    });
+
+    document.getElementById('clear-markers').addEventListener('click', () => {
+      mapMarkers.forEach(marker => marker.remove());
+      mapMarkers = [];
+      markerCount = 0;
+      updateMarkerCount();
+    });
+
+    // Data SDK 處理
+    const dataHandler = {
+      onDataChanged(data) {
+        allData = data;
+        renderMissions();
+        renderSquad();
+        updateStats();
+      }
+    };
+
+    async function initDataSDK() {
+      if (window.dataSdk) {
+        const result = await window.dataSdk.init(dataHandler);
+        if (!result.isOk) {
+          console.error('Failed to initialize Data SDK');
+        }
+      }
+    }
+
+    // 任務追蹤
+    function renderMissions() {
+      const missions = allData.filter(item => item.type === 'mission');
+      const list = document.getElementById('mission-list');
+      const empty = document.getElementById('mission-empty');
+      const loading = document.getElementById('mission-loading');
+      
+      loading.style.display = 'none';
+      
+      if (missions.length === 0) {
+        list.innerHTML = '';
+        empty.style.display = 'block';
+        return;
+      }
+      
+      empty.style.display = 'none';
+      list.innerHTML = missions.map(mission => `
+        <div class="mission-item ${mission.completed ? 'completed' : ''}">
+          <input type="checkbox" class="mission-checkbox" 
+                 ${mission.completed ? 'checked' : ''} 
+                 data-id="${mission.__backendId}">
+          <div class="mission-content">
+            <div class="mission-title">${mission.title}</div>
+            <div class="mission-desc">${mission.description || '無描述'}</div>
+            <div class="mission-date">${new Date(mission.createdAt).toLocaleDateString('zh-TW')}</div>
+          </div>
+          <button class="btn-danger" data-id="${mission.__backendId}" data-action="delete-mission">刪除</button>
+        </div>
+      `).join('');
+
+      list.querySelectorAll('.mission-checkbox').forEach(checkbox => {
+        checkbox.addEventListener('change', async (e) => {
+          const id = e.target.dataset.id;
+          const mission = missions.find(m => m.__backendId === id);
+          if (mission) {
+            const loading = document.getElementById('mission-loading');
+            loading.style.display = 'block';
+            mission.completed = e.target.checked;
+            const result = await window.dataSdk.update(mission);
+            loading.style.display = 'none';
+            if (!result.isOk) {
+              e.target.checked = !e.target.checked;
+            }
+          }
+        });
+      });
+
+      list.querySelectorAll('[data-action="delete-mission"]').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+          const id = e.target.dataset.id;
+          const mission = missions.find(m => m.__backendId === id);
+          if (mission) {
+            const loading = document.getElementById('mission-loading');
+            loading.style.display = 'block';
+            await window.dataSdk.delete(mission);
+          }
+        });
+      });
+    }
+
+    document.getElementById('mission-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      if (allData.length >= 999) {
+        const tempMsg = document.createElement('div');
+        tempMsg.textContent = '已達到最大限制 999 條記錄，請先刪除一些任務';
+        tempMsg.style.cssText = 'position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: #ef4444; color: white; padding: 16px 24px; border-radius: 8px; z-index: 1000;';
+        document.body.appendChild(tempMsg);
+        setTimeout(() => tempMsg.remove(), 3000);
+        return;
+      }
+
+      const loading = document.getElementById('mission-loading');
+      loading.style.display = 'block';
+      
+      const title = document.getElementById('mission-name').value;
+      const description = document.getElementById('mission-desc').value;
+      
+      const result = await window.dataSdk.create({
+        type: 'mission',
+        title: title,
+        description: description,
+        completed: false,
+        createdAt: new Date().toISOString(),
+        role: '',
+        stats: ''
+      });
+      
+      loading.style.display = 'none';
+      
+      if (result.isOk) {
+        document.getElementById('mission-form').reset();
+      }
+    });
+
+    // 小隊管理
+    function renderSquad() {
+      const squad = allData.filter(item => item.type === 'squad');
+      const grid = document.getElementById('squad-grid');
+      const empty = document.getElementById('squad-empty');
+      const loading = document.getElementById('squad-loading');
+      
+      loading.style.display = 'none';
+      
+      if (squad.length === 0) {
+        grid.innerHTML = '';
+        empty.style.display = 'block';
+        return;
+      }
+      
+      empty.style.display = 'none';
+      grid.innerHTML = squad.map(member => `
+        <div class="squad-card">
+          <div class="squad-avatar">${member.title.charAt(0).toUpperCase()}</div>
+          <div class="squad-name">${member.title}</div>
+          <div class="squad-role">${member.role}</div>
+          <div class="squad-stats">${member.stats || '暫無數據'}</div>
+          <button class="btn-danger" data-id="${member.__backendId}" data-action="delete-squad">移除</button>
+        </div>
+      `).join('');
+
+      grid.querySelectorAll('[data-action="delete-squad"]').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+          const id = e.target.dataset.id;
+          const member = squad.find(m => m.__backendId === id);
+          if (member) {
+            const loading = document.getElementById('squad-loading');
+            loading.style.display = 'block';
+            await window.dataSdk.delete(member);
+          }
+        });
+      });
+    }
+
+    document.getElementById('squad-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      if (allData.length >= 999) {
+        const tempMsg = document.createElement('div');
+        tempMsg.textContent = '已達到最大限制 999 條記錄，請先刪除一些成員';
+        tempMsg.style.cssText = 'position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: #ef4444; color: white; padding: 16px 24px; border-radius: 8px; z-index: 1000;';
+        document.body.appendChild(tempMsg);
+        setTimeout(() => tempMsg.remove(), 3000);
+        return;
+      }
+
+      const loading = document.getElementById('squad-loading');
+      loading.style.display = 'block';
+      
+      const name = document.getElementById('squad-name').value;
+      const role = document.getElementById('squad-role').value;
+      const stats = document.getElementById('squad-stats').value;
+      
+      const result = await window.dataSdk.create({
+        type: 'squad',
+        title: name,
+        description: '',
+        completed: false,
+        createdAt: new Date().toISOString(),
+        role: role,
+        stats: stats
+      });
+      
+      loading.style.display = 'none';
+      
+      if (result.isOk) {
+        document.getElementById('squad-form').reset();
+      }
+    });
+
+    // 統計數據
+    function updateStats() {
+      const missions = allData.filter(item => item.type === 'mission');
+      const squad = allData.filter(item => item.type === 'squad');
+      const completed = missions.filter(m => m.completed).length;
+      const completionRate = missions.length > 0 ? Math.round((completed / missions.length) * 100) : 0;
+      
+      document.getElementById('stat-missions').textContent = missions.length;
+      document.getElementById('stat-completed').textContent = completed;
+      document.getElementById('stat-squad').textContent = squad.length;
+      document.getElementById('stat-completion').textContent = completionRate + '%';
+    }
+
+    // Element SDK
+    async function onConfigChange(config) {
+      document.getElementById('app-title').textContent = config.app_title || defaultConfig.app_title;
+      document.getElementById('loadout-title').textContent = config.loadout_title || defaultConfig.loadout_title;
+      document.getElementById('mission-title').textContent = config.mission_title || defaultConfig.mission_title;
+      document.getElementById('squad-title').textContent = config.squad_title || defaultConfig.squad_title;
+    }
+
+    function mapToCapabilities(config) {
+      return {
+        recolorables: [],
+        borderables: [],
+        fontEditable: undefined,
+        fontSizeable: undefined
+      };
+    }
+
+    function mapToEditPanelValues(config) {
+      return new Map([
+        ['app_title', config.app_title || defaultConfig.app_title],
+        ['loadout_title', config.loadout_title || defaultConfig.loadout_title],
+        ['mission_title', config.mission_title || defaultConfig.mission_title],
+        ['squad_title', config.squad_title || defaultConfig.squad_title]
+      ]);
+    }
+
+    // 初始化
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities,
+        mapToEditPanelValues
+      });
+    }
+
+    initDataSDK();
+    renderWeapons();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9a4eb93125b34a97',t:'MTc2NDIxNjA3Ny4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
